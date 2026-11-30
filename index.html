@@ -50,6 +50,10 @@
     font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
   .msg { color: var(--muted); padding: 24px 0; }
   footer { color: var(--muted); font-size: 0.8rem; padding: 24px 0 48px; border-top: 1px solid var(--border); }
+  section.arch { margin: 0 0 26px; padding: 16px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+  section.arch h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 6px; }
+  section.arch .arch-sub { margin: 0 0 10px; color: var(--muted); font-size: 0.9rem; }
+  section.arch .mermaid { margin: 0; text-align: center; overflow-x: auto; }
 </style>
 </head>
 <body>
@@ -62,6 +66,39 @@
   </div>
   <p class="meta" id="meta">Loading repositories…</p>
 </header>
+<section class="arch">
+  <h2>Architecture</h2>
+  <p class="arch-sub">The three BPMN workflow apps use the generated <code>CustomerApi</code> client to call the API-first <code>apifirst-server-jpa</code> service; all share the same OpenAPI-derived models.</p>
+  <pre class="mermaid">
+flowchart LR
+  Client([Client])
+  subgraph WF["Workflow / BPMN"]
+    W1["workflow-hello-world (Camunda 7)"]
+    W2["workflow-operaton-hello-world (Operaton)"]
+    W3["workflow-cib7-hello-world (CIB seven)"]
+  end
+  LDAP[(OpenLDAP)]
+  subgraph AF["API First"]
+    SPEC["apifirst-sb (OpenAPI spec)"]
+    GEN["apifirst-api / client (generated)"]
+    S1["apifirst-server (in-memory)"]
+    S2["apifirst-server-jpa (JPA/H2)"]
+  end
+  Client --> W1
+  Client --> W2
+  Client --> W3
+  W1 --> LDAP
+  W2 --> LDAP
+  W3 --> LDAP
+  W1 -->|CustomerApi REST :8082| S2
+  W2 -->|CustomerApi REST :8082| S2
+  W3 -->|CustomerApi REST :8082| S2
+  SPEC --> GEN
+  GEN --> S1
+  GEN --> S2
+  </pre>
+</section>
+
 <main id="app"><p class="msg">Loading repositories…</p></main>
 <footer>Data fetched live from the GitHub API. This page is itself a public repository:
   <a href="https://github.com/dboeckli/dboeckli.github.io">dboeckli.github.io</a>.</footer>
@@ -211,6 +248,16 @@ load()
       `<p class="msg">Could not load the repository list (${esc(err.message)}).<br>
        Browse directly: <a href="https://github.com/${USER}?tab=repositories">github.com/${USER}</a>.</p>`;
   });
+</script>
+<script src="vendor/mermaid.min.js"></script>
+<script>
+  if (window.mermaid) {
+    mermaid.initialize({
+      startOnLoad: true,
+      securityLevel: "loose",
+      theme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default"
+    });
+  }
 </script>
 </body>
 </html>
