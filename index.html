@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Project catalog of Dominique Boeckli's public GitHub repositories.">
+<title>Dominique Boeckli — Projects</title>
+<style>
+  :root {
+    --bg: #f6f8fa; --fg: #1f2328; --muted: #59636e; --card: #ffffff;
+    --border: #d1d9e0; --accent: #0969da; --chip: #eaeef2; --chipfg: #3a424a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --card:#161b22;
+      --border:#30363d; --accent:#4493f8; --chip:#21262d; --chipfg:#c9d1d9; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--fg); line-height: 1.5; }
+  header, main, footer { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 48px; padding-bottom: 8px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .sub a, a { color: var(--accent); text-decoration: none; }
+  .sub a:hover, a:hover { text-decoration: underline; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  input[type=search] { flex: 1 1 260px; min-width: 200px; padding: 9px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 0.95rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { cursor: pointer; font: inherit; }
+  .filter { border: 1px solid var(--border); background: var(--card); color: var(--fg);
+    padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
+  .filter.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin: 4px 0 24px; }
+  main { padding-bottom: 40px; }
+  section.area { margin-bottom: 32px; }
+  section.area > h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: 6px; margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    display: flex; flex-direction: column; gap: 8px; transition: border-color .15s; }
+  .card:hover { border-color: var(--accent); }
+  .card h3 { margin: 0; font-size: 1.02rem; word-break: break-word; }
+  .desc { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .chip { background: var(--chip); color: var(--chipfg); border: none; padding: 2px 9px;
+    border-radius: 999px; font-size: 0.75rem; }
+  .chip:hover { outline: 1px solid var(--accent); }
+  .foot { display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+  .msg { color: var(--muted); padding: 24px 0; }
+  footer { color: var(--muted); font-size: 0.8rem; padding: 24px 0 48px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Dominique Boeckli — Projects</h1>
+  <p class="sub">A catalog of my public repositories · <a href="https://github.com/dboeckli">github.com/dboeckli</a></p>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Filter by name, description or topic…" aria-label="Filter projects">
+    <div class="btns" id="areaBtns"></div>
+  </div>
+  <p class="meta" id="meta">Loading repositories…</p>
+</header>
+<main id="app"><p class="msg">Loading repositories…</p></main>
+<footer>Data fetched live from the GitHub API. This page is itself a public repository:
+  <a href="https://github.com/dboeckli/dboeckli.github.io">dboeckli.github.io</a>.</footer>
+
+<script>
+const USER = "dboeckli";
+const SELF = "dboeckli.github.io";
+const API = `https://api.github.com/users/${USER}/repos?per_page=100&sort=updated`;
+const CACHE_KEY = "dboeckli-projects-v1";
+const CACHE_TTL = 10 * 60 * 1000; // 10 min
+
+const AREAS = [
+  { id: "workflow", title: "Workflow / BPMN",       re: /(workflow|bpmn|camunda|operaton|cibseven|cib-7)/i },
+  { id: "mcp",      title: "MCP / AI Agents",       re: /(mcp|ai-|agent|prompt|llm|opencode|claude|skills)/i },
+  { id: "data",     title: "Database / Data",       re: /(jdbc|jpa|hibernate|data|mongo|redis|sql|wordpress|credit-card|multi-db|inheritance)/i },
+  { id: "k8s",      title: "Kubernetes / Docker",   re: /(k8s|kubernetes|helm|docker|operator)/i },
+  { id: "micro",    title: "Microservices",         re: /(micro-service|microservice|brewery|gateway|inventory|dispatch|tracking)/i },
+  { id: "spring",   title: "Spring / Java",         re: /(spring|camel|cxf|boot|rest|web|reactive|webflux|security|auth|otel|micrometer|tracing|template|pet-clinic|recipe|jokeapp|hello-world)/i },
+];
+const OTHER = { id: "other", title: "Other", re: null };
+const AREA_ORDER = [...AREAS, OTHER];
+
+const state = { q: "", area: "all", topic: null };
+let repos = [];
+
+function areaOf(repo) {
+  const hay = [repo.name, ...(repo.topics || [])].join(" ").toLowerCase();
+  for (const a of AREAS) if (a.re.test(hay)) return a;
+  return OTHER;
+}
+const esc = (s) => String(s == null ? "" : s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+function matches(repo) {
+  if (state.area !== "all" && areaOf(repo).id !== state.area) return false;
+  if (state.topic && !(repo.topics || []).includes(state.topic)) return false;
+  if (state.q) {
+    const hay = (repo.name + " " + (repo.description || "") + " " + (repo.topics || []).join(" ")).toLowerCase();
+    if (!hay.includes(state.q)) return false;
+  }
+  return true;
+}
+
+function renderAreaButtons() {
+  const present = new Set(repos.map((r) => areaOf(r).id));
+  const areas = AREA_ORDER.filter((a) => present.has(a.id));
+  const make = (id, label) =>
+    `<button class="filter${state.area === id ? " active" : ""}" data-area="${id}">${label}</button>`;
+  document.getElementById("areaBtns").innerHTML =
+    make("all", `All (${repos.length})`) + areas.map((a) => make(a.id, a.title)).join("");
+}
+
+function card(repo) {
+  const topics = (repo.topics || []).map(
+    (t) => `<button class="chip" data-topic="${esc(t)}">${esc(t)}</button>`
+  ).join("");
+  return `<article class="card">
+    <h3><a href="${esc(repo.html_url)}">${esc(repo.name)}</a></h3>
+    ${repo.description ? `<p class="desc">${esc(repo.description)}</p>` : ""}
+    ${topics ? `<div class="chips">${topics}</div>` : ""}
+    <div class="foot">
+      <span>${repo.language ? esc(repo.language) : ""}</span>
+      <a href="${esc(repo.html_url)}">GitHub ↗</a>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const visible = repos.filter(matches);
+  if (!visible.length) {
+    document.getElementById("app").innerHTML = `<p class="msg">No projects match the current filter.</p>`;
+  } else {
+    const groups = AREA_ORDER.map((a) => ({
+      area: a,
+      items: visible.filter((r) => areaOf(r).id === a.id).sort((x, y) => x.name.localeCompare(y.name)),
+    })).filter((g) => g.items.length);
+
+    document.getElementById("app").innerHTML = groups.map((g) => `
+      <section class="area">
+        <h2>${esc(g.area.title)} <span style="font-weight:400">(${g.items.length})</span></h2>
+        <div class="grid">${g.items.map(card).join("")}</div>
+      </section>`).join("");
+  }
+  const parts = [`${visible.length} of ${repos.length} projects`];
+  if (state.area !== "all") parts.push(`area: ${AREA_ORDER.find((a) => a.id === state.area).title}`);
+  if (state.topic) parts.push(`topic: ${state.topic}`);
+  if (state.q) parts.push(`search: “${state.q}”`);
+  document.getElementById("meta").textContent = parts.join(" · ");
+  renderAreaButtons();
+}
+
+function wire() {
+  document.getElementById("q").addEventListener("input", (e) => {
+    state.q = e.target.value.trim().toLowerCase();
+    render();
+  });
+  document.getElementById("areaBtns").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-area]");
+    if (!b) return;
+    state.area = b.dataset.area;
+    render();
+  });
+  document.getElementById("app").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-topic]");
+    if (!b) return;
+    state.topic = state.topic === b.dataset.topic ? null : b.dataset.topic;
+    render();
+  });
+}
+
+async function load() {
+  try {
+    const cached = sessionStorage.getItem(CACHE_KEY);
+    if (cached) {
+      const { t, data } = JSON.parse(cached);
+      if (Date.now() - t < CACHE_TTL) return data;
+    }
+  } catch (_) {}
+  const res = await fetch(API, { headers: { Accept: "application/vnd.github+json" } });
+  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+  const data = await res.json();
+  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), data })); } catch (_) {}
+  return data;
+}
+
+load()
+  .then((data) => {
+    repos = data
+      .filter((r) => !r.fork && !r.archived && r.name !== SELF)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    wire();
+    render();
+  })
+  .catch((err) => {
+    document.getElementById("meta").textContent = "Could not load repositories.";
+    document.getElementById("app").innerHTML =
+      `<p class="msg">Could not load the repository list (${esc(err.message)}).<br>
+       Browse directly: <a href="https://github.com/${USER}?tab=repositories">github.com/${USER}</a>.</p>`;
+  });
+</script>
+</body>
+</html>
