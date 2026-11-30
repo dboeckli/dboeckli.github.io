@@ -97,6 +97,13 @@ const esc = (s) => String(s == null ? "" : s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
+const TOPIC_PRIORITY = ["spring-boot", "java", "kafka"];
+function orderedTopics(topics) {
+  const first = TOPIC_PRIORITY.filter((t) => topics.includes(t));
+  const rest = topics.filter((t) => !TOPIC_PRIORITY.includes(t));
+  return [...first, ...rest];
+}
+
 function matches(repo) {
   if (state.area !== "all" && areaOf(repo).id !== state.area) return false;
   if (state.topic && !(repo.topics || []).includes(state.topic)) return false;
@@ -117,7 +124,7 @@ function renderAreaButtons() {
 }
 
 function card(repo) {
-  const topics = (repo.topics || []).map(
+  const topics = orderedTopics(repo.topics || []).map(
     (t) => `<button class="chip" data-topic="${esc(t)}">${esc(t)}</button>`
   ).join("");
   return `<article class="card">
