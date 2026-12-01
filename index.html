@@ -68,7 +68,7 @@
 </header>
 <section class="arch">
   <h2>Architecture</h2>
-  <p class="arch-sub">The three BPMN workflow apps use the generated <code>CustomerApi</code> client to call the API-first <code>apifirst-server-jpa</code> service; all share the same OpenAPI-derived models.</p>
+  <p class="arch-sub">The three BPMN workflow apps use the generated <code>CustomerApi</code> client to call the API-first <code>apifirst-server-jpa</code> (JPA/H2) service.</p>
   <pre class="mermaid">
 flowchart LR
   Client([Client])
@@ -78,12 +78,7 @@ flowchart LR
     W3["workflow-cib7-hello-world (CIB seven)"]
   end
   LDAP[(OpenLDAP)]
-  subgraph AF["API First"]
-    SPEC["apifirst-sb (OpenAPI spec)"]
-    GEN["apifirst-api / client (generated)"]
-    S1["apifirst-server (in-memory)"]
-    S2["apifirst-server-jpa (JPA/H2)"]
-  end
+  S2["apifirst-server-jpa (JPA/H2)"]
   Client --> W1
   Client --> W2
   Client --> W3
@@ -93,9 +88,6 @@ flowchart LR
   W1 -->|CustomerApi REST :8082| S2
   W2 -->|CustomerApi REST :8082| S2
   W3 -->|CustomerApi REST :8082| S2
-  SPEC --> GEN
-  GEN --> S1
-  GEN --> S2
   </pre>
 </section>
 
