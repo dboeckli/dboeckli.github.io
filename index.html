@@ -166,6 +166,29 @@ const ARCH_DIAGRAMS = {
   T2 --> TRACK
   LIB -.-> DISPATCH
   LIB -.-> TRACK`,
+  kbe: `flowchart LR
+  Client([Client])
+  GW["kbe-brewery-gateway"]
+  ORDER["kbe-brewery-order-micro-service"]
+  BEER["kbe-brewery-beer-micro-service"]
+  INV["kbe-brewery-inventory-micro-service"]
+  FAIL["kbe-brewery-inventory-failover"]
+  LIB["kbe-brewery-lib"]
+  MONO["kbe-rest-brewery (monolith)"]
+  MQ{{Artemis (JMS)}}
+  Client --> GW
+  Client --> MONO
+  GW --> ORDER
+  GW --> BEER
+  GW --> INV
+  ORDER --> MQ
+  MQ --> BEER
+  MQ --> INV
+  BEER --> INV
+  BEER -.->|fallback| FAIL
+  LIB -.-> ORDER
+  LIB -.-> BEER
+  LIB -.-> INV`,
 };
 
 const state = { q: "", area: "all", topic: null };
