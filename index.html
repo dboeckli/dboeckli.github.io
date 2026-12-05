@@ -102,7 +102,8 @@ const AREAS = [
 const OTHER = { id: "other", title: "Other", re: null };
 const AREA_ORDER = [...AREAS, OTHER];
 
-const ARCH_DIAGRAM = `flowchart LR
+const ARCH_DIAGRAMS = {
+  workflow: `flowchart LR
   Client([Client])
   subgraph WF["Workflow / BPMN"]
     W1["workflow-hello-world (Camunda 7)"]
@@ -119,7 +120,35 @@ const ARCH_DIAGRAM = `flowchart LR
   W3 --> LDAP
   W1 -->|CustomerApi REST :8082| S2
   W2 -->|CustomerApi REST :8082| S2
-  W3 -->|CustomerApi REST :8082| S2`;
+  W3 -->|CustomerApi REST :8082| S2`,
+  ecosystem: `flowchart LR
+  Client([Client])
+  AS["auth-server (OAuth2/JWT)"]
+  GW["gateway"]
+  MVC["rest-mvc (order)"]
+  REA["reactive"]
+  MONGO["reactive-mongo"]
+  DR["data-rest"]
+  K{{Kafka}}
+  COLD["cold"]
+  COOL["cool"]
+  ICE["icecold"]
+  Client --> GW
+  GW -->|/oauth2| AS
+  GW -->|JWT| AS
+  GW -->|/api/v1| MVC
+  GW -->|/api/v2| REA
+  GW -->|/api/v3| MONGO
+  GW -->|/api/v4| DR
+  MVC -->|drink requests| K
+  K --> COLD
+  K --> COOL
+  K --> ICE
+  COLD --> K
+  COOL --> K
+  ICE --> K
+  K -->|drink.prepared| MVC`,
+};
 
 const state = { q: "", area: "all", topic: null };
 let repos = [];
@@ -196,12 +225,14 @@ function render() {
       items: visible.filter((r) => areaOf(r).id === a.id).sort((x, y) => x.name.localeCompare(y.name)),
     })).filter((g) => g.items.length);
 
-    const archDetails = `<details class="arch"><summary>Architecture overview</summary><pre class="mermaid">${ARCH_DIAGRAM}</pre></details>`;
+    const archBlock = (id) => ARCH_DIAGRAMS[id]
+      ? `<details class="arch"><summary>Architecture overview</summary><pre class="mermaid">${ARCH_DIAGRAMS[id]}</pre></details>`
+      : "";
     const appEl = document.getElementById("app");
     appEl.innerHTML = groups.map((g) => `
       <section class="area">
         <h2>${esc(g.area.title)} <span style="font-weight:400">(${g.items.length})</span></h2>
-        ${g.area.id === "workflow" ? archDetails : ""}
+        ${archBlock(g.area.id)}
         <div class="grid">${g.items.map(card).join("")}</div>
       </section>`).join("");
     wireArch(appEl);
