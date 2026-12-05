@@ -50,10 +50,12 @@
     font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
   .msg { color: var(--muted); padding: 24px 0; }
   footer { color: var(--muted); font-size: 0.8rem; padding: 24px 0 48px; border-top: 1px solid var(--border); }
-  section.arch { margin: 0 0 26px; padding: 16px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
-  section.arch h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 6px; }
-  section.arch .arch-sub { margin: 0 0 10px; color: var(--muted); font-size: 0.9rem; }
-  section.arch .mermaid { margin: 0; text-align: center; overflow-x: auto; }
+  details.arch { margin: 0 0 14px; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  details.arch > summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; list-style: none; }
+  details.arch > summary::-webkit-details-marker { display: none; }
+  details.arch > summary::before { content: "▸ "; }
+  details.arch[open] > summary::before { content: "▾ "; }
+  details.arch .mermaid { margin: 12px 0 0; text-align: center; overflow-x: auto; }
 </style>
 </head>
 <body>
@@ -66,31 +68,6 @@
   </div>
   <p class="meta" id="meta">Loading repositories…</p>
 </header>
-<section class="arch">
-  <h2>Architecture</h2>
-  <p class="arch-sub">The three BPMN workflow apps use the generated <code>CustomerApi</code> client to call the API-first <code>apifirst-server-jpa</code> (JPA/H2) service.</p>
-  <pre class="mermaid">
-flowchart LR
-  Client([Client])
-  subgraph WF["Workflow / BPMN"]
-    W1["workflow-hello-world (Camunda 7)"]
-    W2["workflow-operaton-hello-world (Operaton)"]
-    W3["workflow-cib7-hello-world (CIB seven)"]
-  end
-  LDAP[(OpenLDAP)]
-  S2["apifirst-server-jpa (JPA/H2)"]
-  Client --> W1
-  Client --> W2
-  Client --> W3
-  W1 --> LDAP
-  W2 --> LDAP
-  W3 --> LDAP
-  W1 -->|CustomerApi REST :8082| S2
-  W2 -->|CustomerApi REST :8082| S2
-  W3 -->|CustomerApi REST :8082| S2
-  </pre>
-</section>
-
 <main id="app"><p class="msg">Loading repositories…</p></main>
 <footer>Data fetched live from the GitHub API. This page is itself a public repository:
   <a href="https://github.com/dboeckli/dboeckli.github.io">dboeckli.github.io</a>.</footer>
@@ -124,6 +101,25 @@ const AREAS = [
 ];
 const OTHER = { id: "other", title: "Other", re: null };
 const AREA_ORDER = [...AREAS, OTHER];
+
+const ARCH_DIAGRAM = `flowchart LR
+  Client([Client])
+  subgraph WF["Workflow / BPMN"]
+    W1["workflow-hello-world (Camunda 7)"]
+    W2["workflow-operaton-hello-world (Operaton)"]
+    W3["workflow-cib7-hello-world (CIB seven)"]
+  end
+  LDAP[(OpenLDAP)]
+  S2["apifirst-server-jpa (JPA/H2)"]
+  Client --> W1
+  Client --> W2
+  Client --> W3
+  W1 --> LDAP
+  W2 --> LDAP
+  W3 --> LDAP
+  W1 -->|CustomerApi REST :8082| S2
+  W2 -->|CustomerApi REST :8082| S2
+  W3 -->|CustomerApi REST :8082| S2`;
 
 const state = { q: "", area: "all", topic: null };
 let repos = [];
@@ -178,6 +174,18 @@ function card(repo) {
   </article>`;
 }
 
+function wireArch(root) {
+  root.querySelectorAll("details.arch").forEach((d) => {
+    d.addEventListener("toggle", () => {
+      if (!d.open) return;
+      const pre = d.querySelector(".mermaid");
+      if (pre && !pre.dataset.processed && window.mermaid) {
+        mermaid.run({ nodes: [pre] }).catch(() => {});
+      }
+    });
+  });
+}
+
 function render() {
   const visible = repos.filter(matches);
   if (!visible.length) {
@@ -188,11 +196,15 @@ function render() {
       items: visible.filter((r) => areaOf(r).id === a.id).sort((x, y) => x.name.localeCompare(y.name)),
     })).filter((g) => g.items.length);
 
-    document.getElementById("app").innerHTML = groups.map((g) => `
+    const archDetails = `<details class="arch"><summary>Architecture overview</summary><pre class="mermaid">${ARCH_DIAGRAM}</pre></details>`;
+    const appEl = document.getElementById("app");
+    appEl.innerHTML = groups.map((g) => `
       <section class="area">
         <h2>${esc(g.area.title)} <span style="font-weight:400">(${g.items.length})</span></h2>
+        ${g.area.id === "workflow" ? archDetails : ""}
         <div class="grid">${g.items.map(card).join("")}</div>
       </section>`).join("");
+    wireArch(appEl);
   }
   const parts = [`${visible.length} of ${repos.length} projects`];
   if (state.area !== "all") parts.push(`area: ${AREA_ORDER.find((a) => a.id === state.area).title}`);
@@ -255,7 +267,7 @@ load()
 <script>
   if (window.mermaid) {
     mermaid.initialize({
-      startOnLoad: true,
+      startOnLoad: false,
       securityLevel: "loose",
       theme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default"
     });
