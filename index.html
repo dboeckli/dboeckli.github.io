@@ -148,6 +148,24 @@ const ARCH_DIAGRAMS = {
   COOL --> K
   ICE --> K
   K -->|drink.prepared| MVC`,
+  kafka: `flowchart LR
+  Producer["Order Producer"]
+  LIB["dispatch-tracking-lib (DTOs/events)"]
+  subgraph KF["Kafka"]
+    T1[["order.created"]]
+    T2[["order.dispatched"]]
+    T3[["dispatch.tracking"]]
+  end
+  DISPATCH["dispatch"]
+  TRACK["tracking"]
+  Producer --> T1
+  T1 --> DISPATCH
+  DISPATCH --> T2
+  DISPATCH --> T3
+  T3 --> TRACK
+  T2 --> TRACK
+  LIB -.-> DISPATCH
+  LIB -.-> TRACK`,
 };
 
 const state = { q: "", area: "all", topic: null };
