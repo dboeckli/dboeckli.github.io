@@ -189,6 +189,21 @@ const ARCH_DIAGRAMS = {
   LIB -.-> ORDER
   LIB -.-> BEER
   LIB -.-> INV`,
+  clients: `flowchart LR
+  subgraph CL["Spring 6 Client Beer Ecosystem"]
+    WEB["reactive-web-client (Thymeleaf)"]
+    RESTC["restclient"]
+    RESTT["resttemplate"]
+  end
+  AS["auth-server (OAuth2/JWT)"]
+  MONGO["spring-6-reactive-mongo"]
+  MVC["spring-6-rest-mvc"]
+  WEB -->|WebClient| MONGO
+  RESTC -->|RestClient| MVC
+  RESTT -->|RestTemplate| MVC
+  WEB --> AS
+  RESTC --> AS
+  RESTT --> AS`,
 };
 
 const state = { q: "", area: "all", topic: null };
