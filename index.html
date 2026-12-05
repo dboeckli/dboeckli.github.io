@@ -105,7 +105,7 @@ const CACHE_TTL = 5 * 60 * 1000; // 5 min
 const AREAS = [
   { id: "workflow", title: "Workflow / BPMN",       re: /(workflow|bpmn|camunda|operaton|cibseven|cib-7)/i },
   { id: "api",      title: "API First",             re: /(apifirst|api-first)/i },
-  { id: "ecosystem", title: "Spring 6 Ecosystem",     re: /(spring-6-gateway|spring-6-auth-server|spring-6-rest-mvc|spring-6-reactive|spring-6-data-rest|spring-6-(cold|cool|icecold)-micro-service)/i },
+  { id: "ecosystem", title: "Spring 6 Ecosystem",     re: /(spring-6-gateway|spring-6-auth-server|spring-6-rest-mvc|spring-6-reactive(?!-examples|-web-client)|spring-6-data-rest|spring-6-(cold|cool|icecold)-micro-service)/i },
   { id: "kafka",    title: "Kafka",                 re: /(kafka)/i },
   { id: "kbe",      title: "Kubernetes by Example",  re: /(kbe)/i },
   { id: "ai",       title: "Spring AI",             re: /(spring-ai|ai-intro|prompt-engineering)/i },
