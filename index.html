@@ -173,7 +173,6 @@ const ARCH_DIAGRAMS = {
   BEER["kbe-brewery-beer-micro-service"]
   INV["kbe-brewery-inventory-micro-service"]
   FAIL["kbe-brewery-inventory-failover"]
-  LIB["kbe-brewery-lib"]
   MONO["kbe-rest-brewery (monolith)"]
   MQ["Artemis (JMS)"]
   Client --> GW
@@ -186,9 +185,7 @@ const ARCH_DIAGRAMS = {
   MQ --> INV
   BEER --> INV
   BEER -.->|fallback| FAIL
-  LIB -.-> ORDER
-  LIB -.-> BEER
-  LIB -.-> INV`,
+`,
   clients: `flowchart LR
   subgraph CL["Spring 6 Client Beer Ecosystem"]
     WEB["reactive-web-client (Thymeleaf)"]
